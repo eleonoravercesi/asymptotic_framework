@@ -1,0 +1,10 @@
+# Build folders and editor files
+cmake-build-*/
+build/
+.idea/
+__pycache__/
+.mcp.json
+
+# k = 8 results: too large for GitHub, copy them by hand
+output/ancestors_new_8_gap_hat.csv
+output/results_GBe_8.csv
