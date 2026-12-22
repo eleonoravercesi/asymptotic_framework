@@ -4,6 +4,10 @@ This code has been designed to reproduce the results of the paper *An Asymptotic
 
 The only computational results in that paper are the ones of Table 3. Hence, we briefly describe how to reproduce those results.
 
+### ⚠️ Note for the reviewer
+The notebook `example_of_reviwer.ipynb` answers Major Comment 1 of the anonymous reviewer. We will remove it from the final version of this repository, since it does not add much to the main message of the manuscript.
+
+
 ## Structure of this folder
 ```
 .
@@ -95,4 +99,4 @@ Some columns of this last file have been used to create Table 3 of the paper.
 ## References
 [1] Villa, T., Vercesi, E., Barta, J., & Mastrolilli, M. (2026, June). The Integrality Gap of the Traveling Salesman Problem is 4 3 if the LP Solution Has at Most n+ 6 Non-Zero Components. In International Conference on Integer Programming and Combinatorial Optimization (pp. 128-143). Cham: Springer Nature Switzerland.
 
-[2] Villa, T., Vercesi, E., Barta, J., Mastrolilli, M.: The Integrality Gap of the Traveling Salesman Problem is 4/3 if the LP Solution Has at Most n+8 Non-Zero Components. Optimization Online preprint (2026). https://optimization-online.org/?p=36
+[2] Villa, T., Vercesi, E., Barta, J., & Mastrolilli, M.: The Integrality Gap of the Traveling Salesman Problem is 4/3 if the LP Solution Has at Most n+8 Non-Zero Components. Optimization Online preprint (2026). https://optimization-online.org/?p=36
