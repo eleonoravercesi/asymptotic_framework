@@ -22,11 +22,22 @@ and -- in the LaTeX table.
 import csv
 from pathlib import Path
 
-from compare_gbe_gap_hat import TOLERANCE, gbe_runtime_in_seconds, read_rows
-
 OUTPUT_DIR = Path(__file__).parent / "output"
 CSV_PATH = OUTPUT_DIR / "table_statistics.csv"
 FOUR_THIRDS = 4 / 3
+TOLERANCE = 1e-6  # gap_hat is written with 10 digits, GBe has rounding noise
+
+
+def read_rows(path):
+    with open(path, newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def gbe_runtime_in_seconds(text):
+    """GBe runtimes are written like '60.69ms'."""
+    if not text.endswith("ms"):
+        raise ValueError(f"Unexpected GBe runtime unit: {text!r}")
+    return float(text[:-2]) / 1000.0
 
 
 def collect(k):
