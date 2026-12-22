@@ -7,7 +7,9 @@
 #include "gurobi_c++.h"
 #include "tsp_p.h"
 
-GapHatResult computeGapHat(const Graph& xHat, bool verbose, double tolerance) {
+// Row generation shared by \widehat{Gap} and \widehat{Gap}_0: if zeroOnFractional,
+// the cost of every fractional edge is fixed to 0.
+static GapHatResult rowGeneration(const Graph& xHat, bool zeroOnFractional, bool verbose, double tolerance) {
     const int numEdges = (int) xHat.edges.size();
 
     // A silent Gurobi environment, shared by the master and the separation.
@@ -19,7 +21,8 @@ GapHatResult computeGapHat(const Graph& xHat, bool verbose, double tolerance) {
     GRBModel master(env);
     std::vector<GRBVar> c;
     for (int e = 0; e < numEdges; ++e) {
-        c.push_back(master.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS));
+        bool fixedToZero = zeroOnFractional && !isOneEdge(xHat.edges[e]);
+        c.push_back(master.addVar(0.0, fixedToZero ? 0.0 : GRB_INFINITY, 0.0, GRB_CONTINUOUS));
     }
     GRBVar t = master.addVar(0.0, GRB_INFINITY, 1.0, GRB_CONTINUOUS);
     master.set(GRB_IntAttr_ModelSense, GRB_MAXIMIZE);
@@ -82,4 +85,19 @@ GapHatResult computeGapHat(const Graph& xHat, bool verbose, double tolerance) {
         }
         addWalk(walk);
     }
+}
+
+GapHatResult computeGapHat(const Graph& xHat, bool verbose, double tolerance) {
+    return rowGeneration(xHat, false, verbose, tolerance);
+}
+
+GapHatResult computeGapHat0(const Graph& xHat, bool verbose, double tolerance) {
+    bool hasOneEdge = false;
+    for (const Edge& e : xHat.edges) {
+        hasOneEdge = hasOneEdge || isOneEdge(e);
+    }
+    if (!hasOneEdge) {
+        throw std::runtime_error("x̂ has no 1-edges: \\widehat{Gap}_0 is not defined.");
+    }
+    return rowGeneration(xHat, true, verbose, tolerance);
 }

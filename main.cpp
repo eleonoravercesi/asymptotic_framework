@@ -10,6 +10,22 @@
 #include "graph.h"
 #include "gurobi_c++.h"
 
+// Lemma 4.3: x is fractional negligible if and only if \widehat{Gap}_0(x̂) = \widehat{Gap}(x̂).
+// Both values come from row generations stopped at the same tolerance.
+static bool isFractionalNegligible(double gapHat, double gapHat0, double tolerance = 1e-6) {
+    return gapHat0 >= gapHat - tolerance;
+}
+
+static void printCostAndWalk(const Graph& xHat, const GapHatResult& result) {
+    std::cout << "\nOptimal cost ĉ (normalized, ĉ·x̂ = 1) and optimal walk:\n";
+    for (int e = 0; e < (int) xHat.edges.size(); ++e) {
+        const Edge& edge = xHat.edges[e];
+        std::cout << "  e" << e << " = {" << edge.u << ", " << edge.v << "}"
+                  << "   c = " << result.cost[e]
+                  << "   used " << result.walk[e] << " times\n";
+    }
+}
+
 // A single vertex (edge-list file): print everything in detail.
 static void runSingleVertex(const std::string& path) {
     Graph x = readGraph(path);
@@ -25,13 +41,16 @@ static void runSingleVertex(const std::string& path) {
 
     std::cout << "\n\\widehat{Gap}(x̂) = " << result.value
               << "   (" << result.iterations << " iterations)\n";
-    std::cout << "\nOptimal cost ĉ (normalized, ĉ·x̂ = 1) and optimal walk:\n";
-    for (int e = 0; e < (int) xHat.edges.size(); ++e) {
-        const Edge& edge = xHat.edges[e];
-        std::cout << "  e" << e << " = {" << edge.u << ", " << edge.v << "}"
-                  << "   c = " << result.cost[e]
-                  << "   used " << result.walk[e] << " times\n";
-    }
+    printCostAndWalk(xHat, result);
+
+    std::cout << "\nComputing \\widehat{Gap}_0(x̂) (costs fixed to 0 on the fractional edges):\n";
+    GapHatResult result0 = computeGapHat0(xHat);
+    std::cout << "\n\\widehat{Gap}_0(x̂) = " << result0.value
+              << "   (" << result0.iterations << " iterations)\n";
+    printCostAndWalk(xHat, result0);
+
+    bool negligible = isFractionalNegligible(result.value, result0.value);
+    std::cout << "\nBy Lemma 4.3, x is " << (negligible ? "" : "NOT ") << "fractional negligible.\n";
 }
 
 // Seconds elapsed since `start`.
@@ -72,7 +91,8 @@ static void runVertexList(const std::string& path) {
     std::filesystem::path outputPath =
             std::filesystem::path("output") / (std::filesystem::path(path).stem().string() + "_gap_hat.csv");
     std::ofstream output(outputPath);
-    output << "n,xi,n_hat,m_hat,gap_hat,iterations,runtime_s,error\n";
+    output << "n,xi,n_hat,m_hat,gap_hat,iterations,runtime_s,"
+              "gap_hat_0,iterations_0,runtime_0_s,fractional_negligible,error\n";
 
     std::cout << std::fixed;
     auto totalStart = std::chrono::steady_clock::now();
@@ -93,11 +113,24 @@ static void runVertexList(const std::string& path) {
 
             output << n << "," << xi << "," << xHat.numNodes << "," << xHat.edges.size() << ","
                    << std::setprecision(10) << result.value << "," << result.iterations << ","
-                   << std::setprecision(6) << runtime << ",\n";
+                   << std::setprecision(6) << runtime << ",";
+
+            // \widehat{Gap}_0 in its own try: if it is not defined (x̂ has no 1-edges),
+            // the \widehat{Gap} value above is kept and the vertex is not fractional negligible.
+            auto start0 = std::chrono::steady_clock::now();
+            try {
+                GapHatResult result0 = computeGapHat0(xHat, false);
+                double runtime0 = secondsSince(start0);
+                output << std::setprecision(10) << result0.value << "," << result0.iterations << ","
+                       << std::setprecision(6) << runtime0 << ","
+                       << (isFractionalNegligible(result.value, result0.value) ? 1 : 0) << ",\n";
+            } catch (const std::exception& e) {
+                output << ",,,0,\"" << e.what() << "\"\n";
+            }
         } catch (const std::exception& e) {
             // e.g. a vertex with no fractional edges: x̂ is not defined.
             skipped++;
-            output << n << "," << xi << ",,,,,,\"" << e.what() << "\"\n";
+            output << n << "," << xi << ",,,,,,,,,,\"" << e.what() << "\"\n";
         }
         output.flush();  // results are on disk even if the run is interrupted
 

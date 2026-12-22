@@ -1,2 +1,2 @@
-n,xi,n_hat,m_hat,gap_hat,iterations,runtime_s,error
-6,0/2 1/2 2/2 1/2 0/2 0/2 1/2 2/2 1/2 0/2 1/2 2/2 0/2 1/2 0/2,6,9,1.333333333,14,0.00700783,
+n,xi,n_hat,m_hat,gap_hat,iterations,runtime_s,gap_hat_0,iterations_0,runtime_0_s,fractional_negligible,error
+6,0/2 1/2 2/2 1/2 0/2 0/2 1/2 2/2 1/2 0/2 1/2 2/2 0/2 1/2 0/2,6,9,1.333333333,14,0.00954654,1.333333333,4,0.00254971,1,

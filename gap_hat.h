@@ -21,3 +21,9 @@ struct GapHatResult {
 //               otherwise t* = \widehat{Gap}(x̂).
 // If verbose, the bounds of every iteration are printed.
 GapHatResult computeGapHat(const Graph& xHat, bool verbose = true, double tolerance = 1e-6);
+
+// Computes \widehat{Gap}_0(x̂) = max { TSP_P(ĉ) / ĉ·x̂ : ĉ >= 0, ĉ(e) = 0 on every fractional edge },
+// with the same row generation (the costs of the fractional edges are fixed to 0).
+// By Lemma 4.3, x is fractional negligible if and only if \widehat{Gap}_0(x̂) = \widehat{Gap}(x̂).
+// Throws if x̂ has no 1-edges: then no cost satisfies ĉ·x̂ = 1 and \widehat{Gap}_0 is not defined.
+GapHatResult computeGapHat0(const Graph& xHat, bool verbose = true, double tolerance = 1e-6);
